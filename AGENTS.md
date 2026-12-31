@@ -25,7 +25,7 @@ Aplicación web instalable para llevar el mantenimiento de un Peugeot 208: revis
 | `index.html` | Estructura y todos los estilos. Los colores de la aplicación son las variables de `:root[data-coche]` |
 | `app.js` | Pantallas, formularios, avisos y botones |
 | `cuentas.js` | Cálculo de costes y plazos |
-| `discos.js` | Discos que hay en el coche y temas de fondo: colores, dibujos (`FONDOS`), estilos de música (`GENEROS`), buscador de discos reales (`busca`: iTunes y, de reserva, MusicBrainz), carátula y formulario (`DISCOS`). No copie carátulas ni logotipos en los dibujos. El tema elegido se guarda en la ficha del coche, campo `tema` |
+| `discos.js` | Discos que hay en el coche y temas de fondo: colores, dibujos (`FONDOS`), estilos de música (`GENEROS`), buscador de discos reales (`busca`: Apple en tres países y MusicBrainz a la vez, con orden por parecido), carátula y formulario (`DISCOS`). No copie carátulas ni logotipos en los dibujos. El tema elegido se guarda en la ficha del coche, campo `tema` |
 | `datos.js` | Guardado, copia y recuperación (`DATOS`) |
 | `escena.js` | Escena 3D, materiales (`MAT`), matrícula y animaciones (`ESCENA`) |
 | `mugre.js`, `luces.js`, `mando.js`, `lluvia.js` | Suciedad, faros, claxon y lluvia (Open-Meteo, solo si el dueño elige un lugar) |
