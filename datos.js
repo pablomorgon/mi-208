@@ -3,7 +3,7 @@
 // Las aplicaciones de los amigos (PROPIO, en amigos.js) guardan todo solo en su dispositivo, con otro prefijo y sin hoja.
 const PRE=window.PROPIO?'garaje-'+PROPIO.dir+'-':'garaje-',LOCAL=!!window.PROPIO;
 const DATOS=(()=>{
-const T=['vehiculos','revisiones','avisos','seguros','compras','partes','multas'];
+const T=['vehiculos','revisiones','avisos','seguros','compras','partes','multas','discos'];
 const G=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},P=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const lee=t=>{const m=String(t).match(/#enlace=(.+)$/);if(!m)return;let a;try{a=decodeURIComponent(m[1].trim()).split('|')}catch{return}
   if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(a[0])&&/^\w{20,}$/.test(a[1]||''))return{u:a[0],k:a[1]}};
@@ -25,7 +25,7 @@ if(LOCAL){const m=/^#m=([^&]{4,14})$/.exec(location.hash),v=A.vehiculos.una('coc
 if(m)history.replaceState(null,'',location.pathname+location.search)}
 return{hay:()=>LOCAL||!!E,
   /** Recupera una copia guardada. Devuelve cuántos apuntes trae, o lanza un error si el archivo no es una copia. */
-  repone(txt){const j=JSON.parse(txt);if(!j||typeof j!='object'||!T.some(t=>Array.isArray(j[t])))throw Error('no es una copia');let n=0;for(const t of T){const l=(Array.isArray(j[t])?j[t]:[]).filter(x=>x&&typeof x=='object'&&x.id!=null);A[t].recibe(l);n+=l.length}return n},...A,envia,pendientes:pend,al(f){avisa=f},
+  repone(txt){const j=JSON.parse(txt);if(!j||typeof j!='object'||!T.some(t=>Array.isArray(j[t])))throw Error('no es una copia');let n=0;for(const t of T){if(!Array.isArray(j[t]))continue;/* copia de una versión anterior: esa tabla no existía y se conserva la de aquí */const l=j[t].filter(x=>x&&typeof x=='object'&&x.id!=null);A[t].recibe(l);n+=l.length}return n},...A,envia,pendientes:pend,al(f){avisa=f},
   enlace:()=>E?location.origin+location.pathname+'#enlace='+encodeURIComponent(E.u+'|'+E.k):'',
   conecta(t){const n=lee(t);if(!n)return false;P(PRE+'enlace',E=n);return true},
   copia:()=>JSON.stringify(Object.fromEntries(T.map(t=>[t,A[t].todas()])),null,1),
