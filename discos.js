@@ -8,7 +8,7 @@ const hsl=x=>{const[r,g,b]=rgb(x).map(v=>v/255),M=Math.max(r,g,b),m=Math.min(r,g
 const tono=(t,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+t/30)%12;return 255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))};return hex([f(0),f(8),f(4)])};
 const lum=x=>{const[r,g,b]=rgb(x).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b},contraste=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 /** Colores de toda la aplicación a partir de los dos del disco. El panel queda siempre oscuro y los textos, con contraste suficiente. */
-function paleta(c1,c2){const[t,s0,l0]=hsl(c1),s=Math.min(s0,.62),mut=tono(t,Math.min(s,.22),.82),sup=tono(t,s*.62,.165);
+function paleta(c1,c2){const[t,s0,l0]=hsl(c1),q=rgb(c1),/* un blanco roto no debe acabar en marrón */s=Math.min(s0,.62,l0>.7?(Math.max(...q)-Math.min(...q))/85:1),mut=tono(t,Math.min(s,.22),.82),sup=tono(t,s*.62,.165);
   let l=Math.max(.13,Math.min(.29,l0));while(l>.08&&contraste(mut,tono(t,s,l))<5.5)l-=.01;
   let[t2,s2,l2]=hsl(c2);while(l2<.95&&contraste(tono(t2,s2,l2),sup)<6)l2+=.01;
   return{'--fondo':tono(t,s,l),'--suelo':tono(t,s,l*.5),'--luz':tono(t,s,Math.min(.52,l+.24)),'--pan':tono(t,s*.6,.10),'--sup':sup,'--lin':tono(t,s*.5,.31),'--mut':mut,'--ac':tono(t2,s2,l2),'--sob':tono(t,s*.6,.10)}}
@@ -36,10 +36,12 @@ tormenta:['Tormenta',({W,y,a,b})=>{const z=azar(41);let o=`<defs><radialGradient
 const GENEROS={'Rock':['rayos','#8c2320','#ffb03a'],'Rock psicodélico':['ondas','#5a2f8f','#ff9d4d'],'Metal':['tormenta','#343842','#e85a4f'],'Punk':['tiras','#a3212b','#f3e13a'],'Pop':['puntos','#c23a7a','#ffd84d'],'Electrónica':['neon','#6a2bb0','#ff5fb0'],'Disco y house':['discoteca','#3a3226','#e3b75a'],'Hip hop':['ciudad','#4a4f5c','#f0b429'],'Jazz y blues':['arcos','#1f4a94','#f28a3c'],'Soul y funk':['arcos','#8a4419','#ffc24a'],'Flamenco':['lunares','#a11d2a','#fff1dc'],'Reggae':['olas','#1f7a42','#ffd23f'],'Latina':['olas','#0f7f8a','#ff8a5c'],'Folk e indie':['montes','#47705b','#e9c58a'],'Clásica':['ondas','#5b4a36','#d9bf8c'],'Ambient':['cosmos','#2a3f8a','#9fc4ff'],'Otro':['cosmos','#2f5f73','#bfe0ea']};
 const color=(x,o)=>/^#[0-9a-f]{6}$/i.test(x||'')?x:o,foto=d=>/^data:image\/(jpeg|webp|png);base64,[\w+/=]+$/.test(d.foto||'')?d.foto:'';
 const aire=d=>{const g=GENEROS[d.gen]||GENEROS.Otro;return{t:d.fon=='caratula'&&foto(d)||FONDOS[d.fon]?d.fon:g[0],a:color(d.c1,g[1]),b:color(d.c2,g[2])}};
+/** Velo tras el título: el justo para que se lea sobre lo más claro de la carátula. */
+function velo(d){const P=paleta(aire(d).a,aire(d).b),f=rgb(P['--fondo']),c=255*(d.cla??Math.max(.6,hsl(aire(d).a)[2]));let v=.4;while(v<.94&&contraste(P['--mut'],hex(f.map(x=>x*v+c*(1-v))))<4.6)v+=.02;return Math.round(v*100)}
 /** Dibujo del tema a un tamaño dado, con el horizonte a la altura del suelo de la escena. */
 function dibujo(d,W,H){const{t,a,b}=aire(d),P=paleta(a,b),y=H*.625;W=Math.max(1,Math.round(W));H=Math.max(1,Math.round(H));
-  const s=t=='caratula'?`<defs><filter id="f" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${F(W/75)}"/></filter></defs><g filter="url(#f)"><image href="${foto(d)}" x="${F(-W*.05)}" y="${F(-y*.05)}" width="${F(W*1.1)}" height="${F(y*1.05)}" preserveAspectRatio="xMidYMid slice"/></g>`:FONDOS[t][1]({W,H,y,a,b});
-  return`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${P['--fondo']}"/>${s}<linearGradient id="su" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${P['--suelo']}"/><stop offset="1" stop-color="${P['--fondo']}"/></linearGradient><rect y="${F(y)}" width="${W}" height="${F(H-y+1)}" fill="url(#su)" opacity="${t=='neon'?.35:1}"/></svg>`).replace(/'/g,'%27')}")`}
+  const car=t=='caratula',s=car?`<defs><filter id="f" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${F(Math.max(.5,Math.min(W,H)/190))}"/></filter></defs><image filter="url(#f)" href="${foto(d)}" x="${F(-W*.03)}" y="${F(-H*.03)}" width="${F(W*1.06)}" height="${F(H*1.06)}" preserveAspectRatio="xMidYMid slice"/>`:FONDOS[t][1]({W,H,y,a,b});
+  return`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${P['--fondo']}"/>${s}<linearGradient id="su" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${P['--suelo']}" stop-opacity="${car?0:1}"/><stop offset="1" stop-color="${car?P['--suelo']:P['--fondo']}" stop-opacity="${car?.62:1}"/></linearGradient><rect y="${F(car?H*.5:y)}" width="${W}" height="${F(H-(car?H*.5:y)+1)}" fill="url(#su)" opacity="${t=='neon'?.35:1}"/></svg>`).replace(/'/g,'%27')}")`}
 // ---------- Datos ----------
 const todos=()=>DATOS.discos.todas().sort((a,b)=>(a.q||'').localeCompare(b.q||'','es')),dentro=()=>todos().filter(d=>d.den=='Sí');
 /** Disco cuyo tema se ve ahora. Si se saca del coche, vuelve el fondo original. */
@@ -47,7 +49,7 @@ const puesto=()=>dentro().find(d=>d.id==coche().tema);
 let ultimo='';
 function aplica(){const d=puesto(),r=document.documentElement,e=$('#tema'),m=$('meta[name=theme-color]'),P=d?paleta(aire(d).a,aire(d).b):{};
   for(const k of['--fondo','--suelo','--luz','--pan','--sup','--lin','--mut','--ac','--sob'])P[k]?r.style.setProperty(k,P[k]):r.style.removeProperty(k);
-  m.content=P['--fondo']||VE[ve].color;e.hidden=!d;if(d){const k=JSON.stringify([d,e.clientWidth,e.clientHeight]);if(k!=ultimo){ultimo=k;e.style.backgroundImage=dibujo(d,e.clientWidth,e.clientHeight)}}
+  m.content=P['--fondo']||VE[ve].color;e.hidden=!d;e.classList.toggle('car',!!d&&aire(d).t=='caratula');if(d){e.style.setProperty('--vel',velo(d)+'%');const k=JSON.stringify([d,e.clientWidth,e.clientHeight]);if(k!=ultimo){ultimo=k;e.style.backgroundImage=dibujo(d,e.clientWidth,e.clientHeight)}}
   const b=$('#disco');b.hidden=!dentro().length;b.setAttribute('aria-label','Cambiar el tema de fondo. Ahora: '+(d?d.q:'original'));
   const s=$('#sona');if(s)s.textContent=d?'Tema: '+d.q:'';
   document.querySelectorAll('[data-tema]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tema==(d?.id||'')))}
@@ -62,13 +64,16 @@ function seccion(){const D=dentro(),X=todos().filter(d=>d.den!='Sí');
   ${X.length?`<details id="fuera" ${abiertos||!D.length?'open':''}><summary>Fuera del coche (${X.length})</summary>${X.map(d=>fila(d)).join('')}</details>`:''}</section>`}
 // ---------- Foto de la carátula ----------
 /** Recorta la foto en cuadrado, la reduce y saca sus dos colores: el que más ocupa y el que más destaca sobre él. */
-async function lee(a){const u=URL.createObjectURL(a);try{const i=new Image();i.src=u;await i.decode();const c=document.createElement('canvas'),n=260,m=Math.min(i.naturalWidth,i.naturalHeight);c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,n,n);g.drawImage(i,(i.naturalWidth-m)/2,(i.naturalHeight-m)/2,m,m,0,0,n,n);
-  const p=g.getImageData(0,0,n,n).data,B={};for(let k=0;k<p.length;k+=4*7){const q=[p[k],p[k+1],p[k+2]],b=B[q.map(v=>v>>5).join()]??=[0,0,0,0];b[0]++;for(let j=0;j<3;j++)b[j+1]+=q[j]}
+async function lee(a){const u=URL.createObjectURL(a);try{const i=new Image();i.src=u;await i.decode();const c=document.createElement('canvas'),n=520,m=Math.min(i.naturalWidth,i.naturalHeight);c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,n,n);g.drawImage(i,(i.naturalWidth-m)/2,(i.naturalHeight-m)/2,m,m,0,0,n,n);
+  const p=g.getImageData(0,0,n,n).data,B={};for(let k=0;k<p.length;k+=4*29){const q=[p[k],p[k+1],p[k+2]],b=B[q.map(v=>v>>5).join()]??=[0,0,0,0];b[0]++;for(let j=0;j<3;j++)b[j+1]+=q[j]}
   const l=Object.values(B).map(([n,...s])=>{const x=hex(s.map(v=>v/n));return{n,x,z:hsl(x),q:s.map(v=>v/n)}}),N=l.reduce((s,x)=>s+x.n,0);
   // Los blancos, negros y grises pesan menos: el color del disco suele ser el otro.
   const viveza=x=>x.z[1]*(1-Math.abs(2*x.z[2]-1)),c1=l.reduce((m,x)=>x.n*(.12+viveza(x))>m.n*(.12+viveza(m))?x:m),lejos=x=>Math.hypot(...x.q.map((v,i)=>v-c1.q[i]))/441;
   const c2=l.filter(x=>x.n>N*.004).reduce((m,x)=>{const v=y=>Math.sqrt(y.n/N)*(.15+viveza(y))*lejos(y);return v(x)>v(m)?x:m},c1);
-  return{foto:c.toDataURL('image/jpeg',.78),c1:c1.x,c2:c2==c1?'#e8e8e8':c2.x}}finally{URL.revokeObjectURL(u)}}
+  // Claridad de la zona del título (lo más claro, sin contar brillos sueltos)
+  const C=[];for(let k=0;k<p.length*.42;k+=4*53)C.push((p[k]*.3+p[k+1]*.59+p[k+2]*.11)/255);C.sort((a,b)=>a-b);
+  let im=c.toDataURL('image/webp',.8);if(!im.startsWith('data:image/webp'))im=c.toDataURL('image/jpeg',.8);
+  return{foto:im,cal:2,cla:+C[Math.floor(C.length*.9)].toFixed(2),c1:c1.x,c2:c2==c1?'#e8e8e8':c2.x}}finally{URL.revokeObjectURL(u)}}
 /** Si no se puede guardar nada (vista previa), se deja probar sin avisar de falta de sitio. */
 const guarda=()=>{try{localStorage.setItem(PRE+'prueba','1');localStorage.removeItem(PRE+'prueba');return true}catch{return false}};
 // ---------- Buscar un disco real ----------
@@ -98,6 +103,13 @@ async function busca(q,art){const s=[q,art].filter(Boolean).join(' '),campo=q?''
   if(!l.some(x=>x.n==1)){await new Promise(f=>setTimeout(f,1100));l=l.concat((await junta([brainz(q,art,1)])).l.map(x=>({...x,n:Math.max(x.n,.5),p:x.p+6})))}
   const hay=l.some(x=>x.n==1),V=new Set();
   return l.filter(x=>x.n>=(hay?.6:.34)).sort((a,b)=>b.p-a.p).filter(x=>{const k=pelado(x.q)+'|'+llano(x.art);return!V.has(k)&&V.add(k)}).slice(0,60)}
+/** Vuelve a pedir en buena calidad las carátulas guardadas con la versión anterior. Solo se cambia si es la misma imagen; dibujo y colores no se tocan. */
+const huella=async u=>{const i=new Image();i.src=u;await i.decode();const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,8,8);return g.getImageData(0,0,8,8).data};
+async function mejora(){if(!guarda()||navigator.onLine===false)return;for(const d0 of DATOS.discos.todas().filter(d=>foto(d)&&d.an&&!d.cal)){try{
+  const l=(await busca(d0.q,d0.art)).filter(x=>pelado(x.q)==pelado(d0.q)&&llano(x.art)==llano(d0.art)).slice(0,3),v=await huella(d0.foto);
+  for(const x of l){const r=await fetch(x.img,{credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)continue;const n=await lee(await r.blob()),w=await huella(n.foto);let e=0;for(let i=0;i<v.length;i++)e+=Math.abs(v[i]-w[i]);if(e/v.length>14)continue;
+    const a=DATOS.discos.una(d0.id);if(!a||a.foto!=d0.foto)break;if(!DATOS.discos.pon({...a,foto:n.foto,cal:2,cla:n.cla}))DATOS.discos.pon(a);aplica();break}}catch{}await new Promise(f=>setTimeout(f,1500))}}
+setTimeout(mejora,6000);
 // ---------- Formulario ----------
 function forma(id){const d0=id&&DATOS.discos.una(id),d={id:'d-'+uid(),gen:'',den:'Sí',...d0};let toca=!!d0;
   const op=(l,v)=>l.map(([k,n])=>`<option value="${h(k)}" ${k==v?'selected':''}>${h(n)}</option>`).join('');
@@ -114,7 +126,7 @@ function forma(id){const d0=id&&DATOS.discos.una(id),d={id:'d-'+uid(),gen:'',den
   const di=t=>{const e=$('#busmal');if(e)e.textContent=t};let R=[];
   $('#bubusca').onclick=async()=>{const q=E.q.value.trim(),art=E.art.value.trim();if((q+art).length<2){di('Escriba antes el título o el artista.');return E.q.focus()}di('Buscando…');$('#hallados').innerHTML='';
     try{R=await busca(q,art);if(!f.isConnected)return;di(R.length?art?'Elija el suyo:':'Elija el suyo. Si no está, escriba también el artista.':'No se ha encontrado. Pruebe solo con el artista o rellénelo a mano.');const lista=n=>{$('#hallados').innerHTML=R.slice(0,n).map((x,i)=>`<button type="button" data-hallado="${i}"><img src="${h(x.mini)}" alt="" width="56" height="56" loading="lazy" referrerpolicy="no-referrer"><span><b>${h(x.q)}</b><small>${h([x.art,x.an,x.tipo=='Single'?'sencillo':x.tipo=='EP'?'EP':''].filter(Boolean).join(' · '))}</small></span></button>`).join('')+(R.length>n?`<button type="button" class="lig vermas">Ver más (${R.length-n})</button>`:'');$('#hallados').querySelectorAll('img').forEach(i=>i.onerror=()=>i.style.visibility='hidden');const v=$('.vermas');if(v)v.onclick=e=>{e.stopPropagation();lista(R.length)}};lista(12)}catch{if(f.isConnected)di('No se ha podido buscar. Compruebe la conexión o rellénelo a mano.')}};
-  $('#hallados').onclick=async e=>{const b=e.target.closest('[data-hallado]');if(!b)return;const x=R[b.dataset.hallado];E.q.value=x.q;E.art.value=x.art;$('#hallados').innerHTML='';di('Preparando el tema…');for(const k of['foto','fon','c1','c2'])delete d[k];d.an=x.an;d.gen=E.gen.value=x.gen||'';
+  $('#hallados').onclick=async e=>{const b=e.target.closest('[data-hallado]');if(!b)return;const x=R[b.dataset.hallado];E.q.value=x.q;E.art.value=x.art;$('#hallados').innerHTML='';di('Preparando el tema…');for(const k of['foto','fon','c1','c2','cla','cal'])delete d[k];d.an=x.an;d.gen=E.gen.value=x.gen||'';
     let ok=true;try{const r=await fetch(x.img,{credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw 0;Object.assign(d,await lee(await r.blob()),{fon:'caratula'})}catch{ok=false}
     toca=ok;if(!f.isConnected)return;pinta();di(ok?'Encontrado. Este es su tema; en «Dibujo» puede cambiarlo y conservar los colores.':'Encontrado, pero sin carátula: se usan los colores de su estilo.');$('#muestra').scrollIntoView({block:'center'})};
   // Cambiar el estilo propone dibujo y colores, salvo que ya se hayan elegido a mano o con la foto.
@@ -123,7 +135,7 @@ function forma(id){const d0=id&&DATOS.discos.una(id),d={id:'d-'+uid(),gen:'',den
   for(const k of['c1','c2'])E[k].oninput=()=>{toca=true;d.fon=E.fon.value;d.c1=E.c1.value;d.c2=E.c2.value;pinta()};
   $('#foto').onclick=()=>$('#ffoto').click();
   $('#ffoto').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;mal('');try{Object.assign(d,await lee(a),{fon:'caratula'});toca=true;if(f.isConnected)pinta()}catch{mal('No se ha podido leer esa imagen. Pruebe con otra foto.')}};
-  $('#sinfoto').onclick=()=>{delete d.foto;delete d.fon;pinta()};
+  $('#sinfoto').onclick=()=>{for(const k of['foto','fon','cla','cal'])delete d[k];pinta()};
   f.onsubmit=e=>{e.preventDefault();const q=E.q.value.trim();if(!q)return E.q.focus();const x=aire(d),o={...d,v:'coche',q,art:E.art.value.trim(),gen:E.gen.value,den:E.den.checked?'Sí':'No',fon:x.t,c1:x.a,c2:x.b,alta:d.alta||iso(new Date())};
     if(!DATOS.discos.pon(o)&&o.foto&&guarda()){d0?DATOS.discos.pon(d0):DATOS.discos.quita(o.id);return mal('No queda sitio en este dispositivo para guardar la foto. Quítela y vuelva a guardar.')}
     $('#dlg').close();dibuja()};
