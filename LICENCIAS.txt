@@ -1,0 +1,11 @@
+Licencias
+
+Código de la aplicación: puede usarlo, modificarlo y compartirlo libremente. Se entrega tal cual, sin garantía.
+
+Modelo 3D: modelos/p208.glb: obra derivada de Peugeot 208 3-Door 2012-2019 <https://sketchfab.com/3d-models/peugeot-208-3-door-2012-2019-e564b1d9486d4c818b97b301303c08bf>, de Merc_TV (szymonpasterczyk <https://sketchfab.com/szymonpasterczyk>), CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/> según su ficha. Modificado: piezas, colores y simplificación. Hay que conservar esta autoría. La licencia es la que declara quien lo publicó; no se ha podido comprobar que toda la obra sea suya. Revíselo antes de un uso comercial.
+
+vendor/three.min.js: three.js <https://threejs.org> y meshoptimizer <https://github.com/zeux/meshoptimizer>, licencia MIT (vendor/LICENSE-three.txt).
+archivo.woff2: tipografía Archivo, The Archivo Project Authors, SIL Open Font License 1.1 (vendor/LICENSE-Archivo.txt).
+Lluvia: datos de Open-Meteo <https://open-meteo.com>.
+
+Las marcas Peugeot y las demás que aparezcan son de sus titulares; esta aplicación no tiene relación con ellas.

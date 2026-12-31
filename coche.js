@@ -1,0 +1,40 @@
+// Todo lo propio de este coche. Lo que se cambie aquí cambia en toda la aplicación. Sin datos personales: la matrícula y los apuntes solo están en el dispositivo.
+(()=>{
+// ve3d: modelo, sombra, cámara inicial, faros y colores {material:[color, metalizado, rugosidad, barniz]}
+const P=window.PROPIO={id:'p208',n:'Peugeot 208',mot:'1.0 PureTech 68 CV',mot0:'1.0 PureTech',col:'Blanco',neu:'185/65 R15',color:'#2c4a58',fuego:'gasolina',luz:[.60,.735,1.95],pil:[.66,.90,-1.72],ej:[1.292,-1.262],z:[2.17,-1.95],alto:1.46,capo:.93,luna:[0,1.08,1.15],esp:[.92,1.0,.62],
+ datos:[['Longitud','3,97 m'],['Anchura sin espejos','1,74 m'],['Altura','1,46 m'],['Entre ejes','2,54 m'],['Neumáticos de serie','185/65 R15'],['Maletero','285 l'],['Con asientos abatidos','1.076 l'],['Depósito','50 l'],['Motor','1.0 PureTech de gasolina, 3 cilindros'],['Potencia','68 CV (50 kW)'],['Par máximo','95 Nm']],
+ aviso:'Datos de catálogo del 208 1.0 PureTech de 68 CV.',
+ f:[['Encycarpedia','https://www.encycarpedia.com/peugeot/15-208-puretech-82-hatch'],['km77','https://www.km77.com/coches/peugeot/208/2015/3-puertas/active/208-3p-active-10-puretech-68/datos'],['CarExpert','https://carexpert.com.au/peugeot/208/2015-active-dc08b853'],['Top Gear','https://www.topgear.com/car-reviews/peugeot/208-gti/16-bluehdi-active-3dr/spec']],
+ cred:'Modelo 3D derivado de <a href="https://sketchfab.com/3d-models/peugeot-208-3-door-2012-2019-e564b1d9486d4c818b97b301303c08bf">Peugeot 208 3-Door 2012-2019</a>, de Merc_TV, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modificado.',
+ve3d:{m:['modelos/p208.glb'],s:[2.6,4.9],ini:{az:-36,el:8,d:6.6,t:[0,.60,.05]},luz:{f:[.60,.735,1.95],t:[.66,.90,-1.72],c:0xfff3dc},col:{pintura:[0xf1f3f3,.05,.32],llantaplata:[0xcdd3d6,.45,.38]}}};
+P.dir='208';// prefijo de los datos guardados: no cambiar
+const gas=P.fuego=='gasolina',die=P.fuego=='diésel';
+P.piezas={motor:'Motor',aceite:'Aceite y filtros',distribucion:'Correas',refrigeracion:'Refrigeración',electrico:die?'Batería, arranque y calentadores':gas?'Batería, arranque y bujías':'Batería y arranque',luces:'Faros y bombillas',limpia:'Limpiaparabrisas',embrague:'Embrague y cambio',frenos:'Frenos',suspension:'Amortiguación y dirección',neumaticos:'Neumáticos',retrovisor:'Retrovisores',interior:'Interior y climatización',itv:P.itv||'ITV',pilotos:'Pilotos traseros',escape:'Escape',carroceria:'Carrocería',papeles:'Seguro y papeles',otros:'Otros'};
+// Dónde está cada cosa en el modelo y consejos generales, válidos para cualquier coche. Sin plazos ni cantidades que dependan del motor.
+const[zf,zr]=P.z,[ed,et]=P.ej,H=P.alto,q=H/1.5,m='Mire el plazo en el manual o pregunte en el taller.';
+P.pz={
+motor:{a:[0,P.capo,zf-.55],c:[-22,30,3.4*q],que:'Las posiciones bajo el capó son aproximadas: el modelo no lleva motor.',ojo:'Con el motor caliente, no abra el circuito de refrigeración ni acerque las manos al ventilador.',quien:'Taller'},
+aceite:{a:[-.28,P.capo-.02,zf-.50],c:[-30,32,3*q],que:'El aceite separa las piezas que rozan, se lleva el calor y arrastra la suciedad. El filtro la retiene.',cuando:'Mire el nivel cada mes, en llano y con el motor frío. '+m,ojo:'El aceite caliente quema. Lleve el usado a un punto limpio.',quien:'Casa: nivel. Taller: cambio'},
+distribucion:{a:[-.52,P.capo-.08,zf-.62],c:[-52,24,3.2*q],que:'Une el movimiento de los pistones con el de las válvulas. Si se rompe, puede arruinar el motor.',cuando:'Va por kilómetros y también por años. '+m,quien:'Taller'},
+refrigeracion:{a:[0,.42,zf-.02],c:[-14,8,3*q],que:'El anticongelante enfría el motor y evita la corrosión.',cuando:'Mire el nivel cada mes, en frío.',ojo:'No abra el tapón con el motor caliente: sale líquido hirviendo a presión.',quien:'Casa: nivel. Taller: cambio'},
+electrico:{a:[.40,P.capo-.02,zf-.52],c:[24,30,3*q],que:die?'La batería mueve el arranque; los calentadores ayudan al diésel a encender en frío.':gas?'La batería mueve el arranque; las bujías encienden la gasolina.':'La batería mueve el arranque y alimenta todo lo eléctrico.',cuando:'Si arranca con pereza, pida que midan la batería.',quien:'Taller'},
+luces:{a:[P.luz[0],P.luz[1],P.luz[2]+.06],c:[24,8,2.6*q],n:['luces'],que:'Ver y que le vean.',cuando:'Compruebe todas las luces antes de un viaje. Puede probarlas aquí con el botón del faro.',quien:'Casa o taller'},
+limpia:{a:P.luna,c:[-16,30,2.9*q],n:['limpia'],que:'Las escobillas barren el agua del cristal.',cuando:'Cada año, o en cuanto dejen rayas.',ojo:'Sujete el brazo al quitar la escobilla: si cae, puede romper el cristal.',quien:'Casa'},
+embrague:{a:[.30,.34,ed+.15],c:[38,6,3*q],que:'Une y separa el motor de las ruedas para cambiar de marcha.',cuando:'Si patina o cuesta meter la marcha, llévelo al taller.',quien:'Taller'},
+frenos:{a:[.82,.32,et],c:[106,5,2.7*q],n:['frenos'],que:'Las pastillas aprietan los discos; en algunos coches, detrás hay tambores.',cuando:'Si chirría, vibra o el pedal baja más de lo normal, no espere.',ojo:'Son una pieza de seguridad: mejor en un taller.',quien:'Taller'},
+suspension:{a:[.80,.66,ed],c:[62,10,2.9*q],que:'Mantiene las ruedas pegadas al suelo.',cuando:'Si rebota, se va de lado o los neumáticos se gastan de un solo borde.',quien:'Taller'},
+neumaticos:{a:[.88,.32,ed],c:[76,5,2.7*q],n:['neumaticos'],que:'Lo único que toca la carretera.',donde:'Las medidas autorizadas están en la ficha técnica. Las que lleva, en el flanco.',cuando:'Presión cada mes y antes de viajar, en frío. El dibujo no puede bajar de 1,6 mm.',quien:'Casa: presión. Taller: cambio'},
+retrovisor:{a:P.esp,c:[52,12,2.4*q],que:'Limpios y bien orientados.',quien:'Casa'},
+interior:{a:[0,H*.72,.10],c:[-26,20,3.6*q],que:'El filtro del habitáculo limpia el aire que entra.',cuando:'Si los cristales se empañan o huele a humedad, mire ese filtro.',quien:'Casa o taller'},
+itv:{a:[-.42,H*.80,P.luna[2]-.05],c:[-20,20,3*q],que:P.itv?'Inspección obligatoria. Con matrícula holandesa se llama APK.':'Inspección obligatoria.',cuando:'Manda la fecha de sus papeles.',quien:'Estación de inspección'},
+pilotos:{a:P.pil,c:[152,8,2.9*q],n:['pilotos'],que:'Posición, freno, intermitente y marcha atrás.',cuando:'Pida a alguien que pise el freno mientras usted mira.',quien:'Casa o taller'},
+escape:{a:[.42,.24,zr+.12],c:[160,3,2.9*q],que:'Saca los gases y apaga el ruido.',cuando:'Si suena más o huele a gases dentro, vaya al taller cuanto antes.',ojo:'Los gases en el habitáculo son peligrosos.',quien:'Taller'},
+carroceria:{a:[.90,H*.45,-.35],c:[62,10,4.6*q],que:'Chapa pintada con un barniz encima.',cuando:'Lave cuanto antes las sales y los excrementos: atacan el barniz.',quien:'Casa'}};
+const D='Un año es una costumbre prudente. Manda el manual de su coche.';
+P.cambios=[{k:'aceite',n:'Aceite y filtro de aceite',pz:'aceite',en:['aceite','motor'],re:/aceite/,g:'varilla',rep:12,de:D},{k:'aire',n:'Filtro de aire',pz:'aceite',en:['aceite','motor'],re:/filtros?( de| del)? aire|filtros$/,g:'aire',de:'Sin plazo propuesto. '+m},
+ ...(gas?[{k:'bujias',n:'Bujías',pz:'electrico',en:['electrico','motor'],re:/buj[ií]as?/,g:'cabina',de:'Sin plazo propuesto. '+m}]:die?[{k:'gasoleo',n:'Filtro de gasóleo',pz:'aceite',en:['aceite','motor'],re:/filtro.*(gas[oó]leo|gasoil|combustible|di[eé]sel)/,g:'gasoleo',de:'Sin plazo propuesto. '+m}]:[]),
+ {k:'habitaculo',n:'Filtro del habitáculo',pz:'interior',en:['interior','aceite'],re:/filtro.*(habit[aá]culo|polen|cabina)/,g:'cabina',rep:12,de:'Un año, o antes si los cristales se empañan. No todas las versiones lo llevan.'}];
+// Oferta de instalación de Android: hay que recogerla en cuanto llega
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();P.ofrece=e;window.dibuja?.()});addEventListener('appinstalled',()=>{P.ofrece=null;window.dibuja?.()});
+P.instalada=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;P.iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
+})();
