@@ -77,8 +77,11 @@ const estilo=t=>(([[/psic|psych/i,'Rock psicodélico'],[/metal/i,'Metal'],[/punk
 const pideJ=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),9e3);try{const r=await fetch(u,{signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 const llano=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^\p{L}\p{N}]+/gu,' ').trim(),
  pelado=x=>llano(String(x||'').replace(/\s+-\s+(single|ep)$/i,''));
-/** Catálogo de Apple de un país. campo: albumTerm o artistTerm, si solo se busca en uno. */
-const apple=async(s,pais,campo)=>((await pideJ(`https://itunes.apple.com/search?term=${encodeURIComponent(s)}&entity=album&country=${pais}&limit=60${campo?'&attribute='+campo:''}`)).results||[]).filter(x=>x.collectionName&&/^https:\/\/[\w.-]+\.mzstatic\.com\//.test(x.artworkUrl100||'')).map(x=>({q:x.collectionName,art:x.artistName||'',an:(x.releaseDate||'').slice(0,4),gen:estilo(x.primaryGenreName),tipo:/ - single$/i.test(x.collectionName)?'Single':/ - ep$/i.test(x.collectionName)?'EP':'',mini:x.artworkUrl100,img:x.artworkUrl100.replace(/\/\d+x\d+bb/,'/600x600bb')}));
+/** Discos de una respuesta de Apple. En «apple», campo: albumTerm o artistTerm, si solo se busca en uno. */
+const albumes=async u=>((await pideJ('https://itunes.apple.com/'+u)).results||[]).filter(x=>x.collectionName&&/^https:\/\/[\w.-]+\.mzstatic\.com\//.test(x.artworkUrl100||'')).map(x=>({q:x.collectionName,art:x.artistName||'',an:(x.releaseDate||'').slice(0,4),gen:estilo(x.primaryGenreName),tipo:/ - single$/i.test(x.collectionName)?'Single':/ - ep$/i.test(x.collectionName)?'EP':'',mini:x.artworkUrl100,img:x.artworkUrl100.replace(/\/\d+x\d+bb/,'/600x600bb')}));
+const apple=(s,pais,campo)=>albumes(`search?term=${encodeURIComponent(s)}&entity=album&country=${pais}&limit=60${campo?'&attribute='+campo:''}`);
+/** Discografía entera del artista en Apple: su buscador se deja fuera discos que sí tiene. */
+const discografia=async(art,pais)=>{const B=llano(art),l=(await pideJ(`https://itunes.apple.com/search?term=${encodeURIComponent(art)}&entity=musicArtist&country=${pais}&limit=10`)).results||[],a=l.filter(x=>llano(x.artistName)==B&&/^\d+$/.test(x.artistId)).slice(0,2);if(!a.length)return[];return albumes(`lookup?id=${a.map(x=>x.artistId).join(',')}&entity=album&country=${pais}&limit=200`)};
 /** MusicBrainz: base abierta, con discos que no están a la venta en Apple. dudas: admite erratas. */
 const brainz=async(q,art,dudas)=>{const w=x=>llano(x).split(' ').filter(Boolean).map(y=>dudas&&y.length>3?y+'~':y).join(' AND '),c=[];
   if(q&&art)c.push(`releasegroup:(${w(q)}) AND artist:(${w(art)})`);else if(art)c.push(`artist:(${w(art)})`);else c.push(`releasegroup:(${w(q)}) OR artist:(${w(q)})`);
@@ -90,7 +93,7 @@ const puntua=(x,q,art,i)=>{const T=pelado(x.q),A=llano(x.art),W=llano(q+' '+art)
 /** Busca a la vez en Apple (España, Estados Unidos y Reino Unido) y en MusicBrainz, y junta lo que encuentre. Solo se envía el texto buscado. */
 async function busca(q,art){const s=[q,art].filter(Boolean).join(' '),campo=q?'':'artistTerm';
   const junta=async L=>{const R=await Promise.allSettled(L);return{mal:R.every(x=>x.status=='rejected'),l:R.flatMap(x=>x.status=='fulfilled'?x.value.map((y,i)=>puntua(y,q,art,i)):[])}};
-  let{mal,l}=await junta([apple(s,'ES',campo),apple(s,'US',campo||(art?'':'albumTerm')),apple(s,'GB',campo),brainz(q,art)]);if(mal)throw Error('sin conexión');
+  let{mal,l}=await junta([apple(s,'ES',campo),apple(s,'US',campo||(art?'':'albumTerm')),apple(s,'GB',campo),discografia(art||q,'ES'),discografia(art||q,'GB'),brainz(q,art)]);if(mal)throw Error('sin conexión');
   // Nada que coincida del todo: se prueba admitiendo erratas (MusicBrainz pide un segundo entre consultas)
   if(!l.some(x=>x.n==1)){await new Promise(f=>setTimeout(f,1100));l=l.concat((await junta([brainz(q,art,1)])).l.map(x=>({...x,n:Math.max(x.n,.5),p:x.p+6})))}
   const hay=l.some(x=>x.n==1),V=new Set();
